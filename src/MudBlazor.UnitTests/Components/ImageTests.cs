@@ -2,8 +2,11 @@
 // MudBlazor licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using System;
+using System.Threading.Tasks;
 using Bunit;
 using FluentAssertions;
+using Microsoft.AspNetCore.Components;
 using NUnit.Framework;
 
 namespace MudBlazor.UnitTests.Components
@@ -128,6 +131,54 @@ namespace MudBlazor.UnitTests.Components
             var img = comp.Find("img");
 
             img.GetAttribute("src").Should().Be(initialSrc);
+        }
+
+        [Test]
+        public async Task OnErrorCallbackIsInvoked()
+        {
+            var onErrorInvoked = false;
+            EventArgs receivedArgs = null;
+
+            var comp = Context.RenderComponent<MudImage>(parameters => parameters
+                .Add(p => p.Src, "invalid-image.jpg")
+                .Add(p => p.OnError, EventCallback.Factory.Create<EventArgs>(this, (args) =>
+                {
+                    onErrorInvoked = true;
+                    receivedArgs = args;
+                }))
+            );
+
+            // Trigger the `onerror` event
+            await comp.InvokeAsync(() => comp.Find("img").TriggerEvent("onerror", EventArgs.Empty));
+
+            onErrorInvoked.Should().BeTrue();
+            receivedArgs.Should().NotBeNull();
+        }
+
+        [Test]
+        public async Task OnErrorCallbackWorksWithFallbackSrc()
+        {
+            var onErrorInvoked = false;
+            var initialSrc = "primary-image.jpg";
+            var fallbackSrc = "fallback-image.jpg";
+
+            var comp = Context.RenderComponent<MudImage>(parameters => parameters
+                .Add(p => p.Src, initialSrc)
+                .Add(p => p.FallbackSrc, fallbackSrc)
+                .Add(p => p.OnError, EventCallback.Factory.Create<EventArgs>(this, (_) =>
+                {
+                    onErrorInvoked = true;
+                }))
+            );
+
+            // Trigger the `onerror` event
+            await comp.InvokeAsync(() => comp.Find("img").TriggerEvent("onerror", EventArgs.Empty));
+
+            var img = comp.Find("img");
+
+            // Both OnError callback should be invoked and FallbackSrc should be set
+            onErrorInvoked.Should().BeTrue();
+            img.GetAttribute("src").Should().Be(fallbackSrc);
         }
     }
 }

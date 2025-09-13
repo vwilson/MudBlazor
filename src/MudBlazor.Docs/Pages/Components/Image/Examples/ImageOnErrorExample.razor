@@ -1,0 +1,50 @@
+@namespace MudBlazor.Docs.Examples
+
+<MudGrid>
+    <MudItem xs="12" sm="6">
+        <MudPaper Class="pa-4">
+            <MudText Typo="Typo.h6" Class="mb-2">OnError Callback Example</MudText>
+            <MudImage Src="invalid-image-url.jpg"
+                      Alt="Invalid Image"
+                      Elevation="25"
+                      Class="rounded-lg"
+                      OnError="HandleImageError" />
+            @if (!string.IsNullOrEmpty(_errorMessage))
+            {
+                <MudAlert Severity="Severity.Error" Class="mt-2">@_errorMessage</MudAlert>
+            }
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" sm="6">
+        <MudPaper Class="pa-4">
+            <MudText Typo="Typo.h6" Class="mb-2">OnError with FallbackSrc</MudText>
+            <MudImage Src="another-invalid-image.jpg"
+                      Alt="Image with Fallback"
+                      Elevation="25"
+                      Class="rounded-lg"
+                      FallbackSrc="images/mony.jpg"
+                      OnError="HandleImageErrorWithFallback" />
+            @if (_fallbackUsed)
+            {
+                <MudAlert Severity="Severity.Info" Class="mt-2">Fallback image loaded successfully</MudAlert>
+            }
+        </MudPaper>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private string _errorMessage = string.Empty;
+    private bool _fallbackUsed = false;
+
+    private void HandleImageError(EventArgs args)
+    {
+        _errorMessage = "Failed to load image. Please check the URL.";
+        StateHasChanged();
+    }
+
+    private void HandleImageErrorWithFallback(EventArgs args)
+    {
+        _fallbackUsed = true;
+        StateHasChanged();
+    }
+}

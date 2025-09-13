@@ -118,15 +118,24 @@ public partial class MudImage : MudComponentBase
     public ObjectPosition ObjectPosition { set; get; } = ObjectPosition.Center;
 
     /// <summary>
+    /// Occurs when the image fails to load.
+    /// </summary>
+    [Parameter]
+    [Category(CategoryTypes.Image.Behavior)]
+    public EventCallback<EventArgs> OnError { get; set; }
+
+    /// <summary>
     /// Handles the image error event and sets the fallback image source.
     /// </summary>
-    private Task OnErrorAsync()
+    private async Task OnErrorAsync()
     {
+        // Invoke the public OnError event callback
+        await OnError.InvokeAsync(EventArgs.Empty);
+
+        // Set the fallback image source if available
         if (!string.IsNullOrEmpty(FallbackSrc) && _srcState.Value != FallbackSrc)
         {
-            return _srcState.SetValueAsync(FallbackSrc);
+            await _srcState.SetValueAsync(FallbackSrc);
         }
-
-        return Task.CompletedTask;
     }
 }
